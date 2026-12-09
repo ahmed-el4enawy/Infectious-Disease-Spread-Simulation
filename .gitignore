@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+# LaTeX build artefacts
+*.aux
+*.log
+*.blg
+*.bbl
+*.out
+*.synctex.gz
+*.toc
+# Local preview renders
+presentation/preview/
