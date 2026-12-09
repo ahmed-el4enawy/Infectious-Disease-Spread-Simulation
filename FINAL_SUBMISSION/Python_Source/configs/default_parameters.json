@@ -1,0 +1,59 @@
+{
+  "_comment": "Default parameters for the Team 12 SEIR models. Times in days, rates in 1/day, probabilities in [0, 1]. Disease values follow Hunter et al. (2018); population and contact values are illustrative assumptions (see docs/assumptions.md).",
+  "disease": {
+    "R0": 12.0,
+    "latent_mean": 10.0,
+    "latent_sd": 0.5,
+    "infectious_mean": 8.0,
+    "infectious_sd": 0.5,
+    "vaccine_efficacy": 0.97,
+    "maternal_immunity": 0.5
+  },
+  "population": {
+    "n_agents": 5000,
+    "household_sizes": [1, 2, 3, 4, 5, 6, 7],
+    "household_size_probs": [0.10, 0.17, 0.18, 0.22, 0.17, 0.10, 0.06],
+    "single_parent_prob": 0.30,
+    "grandparent_prob": 0.20,
+    "preschool_attendance": 0.30,
+    "school_enrolment": 0.97,
+    "employment_rate": 0.60,
+    "class_size": 30,
+    "preschool_group_size": 15,
+    "primary_school_capacity": 600,
+    "secondary_school_capacity": 900,
+    "mean_workplace_size": 12.0
+  },
+  "contacts": {
+    "class_contacts": 10.0,
+    "school_contacts": 3.0,
+    "work_contacts": 6.0,
+    "community_weekday": 3.0,
+    "community_weekend": 6.0
+  },
+  "intervention": {
+    "isolation_compliance": 0.0,
+    "isolation_delay": 3,
+    "refusal_mode": "random"
+  },
+  "simulation": {
+    "t_max": 365,
+    "n_seed": 1,
+    "major_outbreak_fraction": 0.01,
+    "base_seed": 20261224,
+    "n_runs": 200
+  },
+  "experiments": {
+    "town_seed": 2018,
+    "scenario_coverages": {"none": 0.0, "low": 0.50, "moderate": 0.85, "high": 0.95},
+    "reference_coverage": 0.85,
+    "coverage_grid": [0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.0],
+    "p_multipliers": [0.25, 0.50, 0.75, 1.00, 1.25, 1.50],
+    "heatmap_coverages": [0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.0],
+    "ode_dt_grid": [2.0, 1.0, 0.5, 0.25, 0.125, 0.0625],
+    "sensitivity_change": 0.20,
+    "n_runs_sweep": 100,
+    "n_runs_heatmap": 40,
+    "n_runs_r0": 1500
+  }
+}

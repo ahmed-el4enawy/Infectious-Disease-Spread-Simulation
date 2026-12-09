@@ -1,0 +1,424 @@
+% SBE4140 Biomedical Modeling and Simulation -- Course Project 3, Team 12
+% Compile:  tectonic main.tex     (or: pdflatex main; bibtex main; pdflatex main; pdflatex main)
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\newcommand{\pmaj}{P_{\mathrm{maj}}}
+
+\begin{document}
+
+\title{Agent-Based Modeling and Simulation of Infectious Disease Spread Using the SEIR Framework\\
+{\large SBE4140 Course Project 3: Model to Simulate Infectious Disease Outbreaks}}
+
+\author{\IEEEauthorblockN{Ahmed Salah Geoushy El-Shennawy, Ahmed Wael Sheneif Mahmoud, Ahmed Hashem Ahmed Saleh,\\
+Mohamed El-Sayed Abdelaziz, and Mostafa Ayman Mohamed El-Sayed (Team 12)}
+\IEEEauthorblockA{Department of Systems and Biomedical Engineering, Faculty of Engineering, Cairo University, Giza, Egypt}}
+
+\maketitle
+
+\begin{abstract}
+Aggregate compartmental models cannot fully capture how contact structure, chance and
+vaccination coverage interact in outbreaks of highly transmissible infections such as measles.
+Inspired by the open-data-driven agent-based model (ABM) of Hunter \emph{et al.}, we develop a
+hierarchy of three SEIR models of a measles-like outbreak in a synthetic town of 5000 people:
+a system-dynamics (SD) model solved with the Euler, RK2 and RK4 methods; a Level-1 stochastic
+ABM with homogeneous mixing; and a Level-2 ABM with households, schools, workplaces,
+age-dependent vaccination, near-fixed stage durations and interventions. All models share
+$R_0=12$ and a 97\% effective vaccine, and the ABMs are solved by Monte Carlo simulation. The
+solvers converge with orders 1.00, 1.98 and 3.99. Conditional on a major outbreak, Level~1
+reproduces the SD final size, and both ABMs match branching-process predictions of the
+outbreak probability. At 85\% coverage, the refinements raise the probability of a major
+outbreak from 0.52 (Level~1) to 0.80 (Level~2). At 90\% coverage, clustering unvaccinated
+agents in households raises the attack rate from 4.4\% to 10.0\%. Coverage and vaccine
+effectiveness dominate the sensitivity analysis; the progression rate affects timing but not
+final size.
+\end{abstract}
+
+\begin{IEEEkeywords}
+agent-based modeling, SEIR, measles, vaccination coverage, Monte Carlo simulation,
+Runge--Kutta, herd immunity
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction and Problem Formulation}
+Measles is among the most contagious human infections; reported estimates of its basic
+reproduction number $R_0$ commonly lie between 12 and 18, although a systematic review found a
+much wider range across settings \cite{guerra2017,moss2012}. Classical theory predicts that an
+outbreak cannot grow once a fraction $v_c=(1-1/R_0)/\varepsilon$ of the population is vaccinated
+with a vaccine of effectiveness $\varepsilon$ \cite{fine1993}, i.e.\ 94.5\% for $R_0=12$ and
+$\varepsilon=0.97$. This threshold comes from deterministic homogeneous-mixing models. Real
+outbreaks start from a few cases, so chance matters. They spread through households and
+schools, so contacts are clustered. Unvaccinated people are often grouped together, so local
+immunity differs from the town average.
+
+\textbf{Problem.} Given a town with known demographic structure, a measles-like pathogen and a
+vaccination coverage $v$, predict the probability, size, peak and timing of an outbreak started
+by one infectious person, and quantify how these outcomes depend on the per-contact transmission
+probability $p$, on $v$, and on the progression ($\sigma$) and recovery ($\gamma$) rates.
+
+\textbf{Objectives.} (i) Formulate an SEIR model in the system-dynamics and agent-based
+frameworks; (ii) develop two explicit levels of refinement of the ABM and verify the simpler
+level against theory; (iii) solve the SD model with Euler and RK2 and the ABMs by Monte Carlo
+simulation; (iv) run vaccination, transmission and sensitivity experiments; and (v) identify
+which structural assumptions change the policy-relevant conclusions.
+
+\textbf{Scope.} One synthetic town of 5000 agents, one introduction of infection and one
+season (365~d). The model is exploratory and is not calibrated to an observed outbreak.
+
+% =====================================================================
+\section{Literature Review}
+\textbf{Compartmental models.} Kermack and McKendrick \cite{kermack1927} introduced the
+deterministic SIR model and its threshold theorem; the SEIR extension with a latent class, the
+final-size relation and vaccination thresholds are standard \cite{hethcote2000}.
+Expressed as a causal-loop diagram, the SEIR model has one reinforcing loop
+(infectious $\rightarrow$ new infections $\rightarrow$ exposed $\rightarrow$ infectious) and two
+balancing loops (depletion of susceptibles and recovery); Lin \emph{et al.} show how such diagrams
+become stock-and-flow SD models \cite{lin2020cld}, which is exactly our SD baseline.
+Wearing \emph{et al.} \cite{wearing2005} and Lloyd \cite{lloyd2001} showed that the implicit
+exponential stage durations of ODE models distort epidemic timing and persistence, which
+motivates the near-fixed durations of our Level~2.
+
+\textbf{Agent-based models.} ABMs represent individuals, their attributes and their contacts
+explicitly \cite{macal2010}. Examples include simulations on realistic urban contact networks
+\cite{eubank2004}, influenza-containment models \cite{ferguson2005,longini2005,germann2006} and
+Covasim \cite{kerr2021covasim}, most built on household, school, work and community contact
+layers informed by surveys such as POLYMOD \cite{mossong2008}. Household mixing changes
+epidemic thresholds \cite{ball1997}, and Hunter \emph{et al.}\ classified such ABMs in a
+taxonomy \cite{hunter2017taxonomy}. Rahmandad and Sterman \cite{rahmandad2008} compared ABMs with
+differential-equation models and found that the two agree in mean behaviour for homogeneous
+populations but diverge when heterogeneity and network structure matter. Salath\'e and
+Bonhoeffer \cite{salathe2008} showed that clustering of vaccine refusers sharply increases
+outbreak probability even at high average coverage.
+
+\textbf{Primary reference.} Hunter, Mac Namee and Kelleher \cite{hunter2018open} built an
+open-data-driven ABM in NetLogo that simulates a 2012 measles outbreak in Schull,
+Ireland, and the same outbreak in 32 other Irish towns. Agents are generated from 2011 Irish
+census small-area data with age, sex, household type, economic status, vaccination status and
+an assigned school or workplace; GIS and zoning data place homes, schools and workplaces. Each
+2-hour time step moves agents between locations, and a susceptible agent sharing a location
+with an infectious agent becomes exposed with a fixed probability. Their SEIR natural history
+uses latent periods $\mathcal{N}(10,0.5^2)$~d and infectious periods $\mathcal{N}(8,0.5^2)$~d,
+$R_0=12$ was chosen to match the Schull outbreak, and vaccinated agents are immune with
+probability 0.97. \textbf{Our adaptation} keeps their natural history, $R_0$, vaccine
+effectiveness and the household/school/work/community structure, but replaces the census
+population, GIS environment and 2-hour schedule with a synthetic town and daily contact layers
+in Python. It adds a homogeneous-mixing level and an SD model to isolate the effect of each
+assumption. We do not reproduce their implementation or results.
+
+% =====================================================================
+\section{Model Formulation}
+\subsection{System-dynamics reference model (aggregate SEIR)}
+With $S,E,I,R$ in persons, $N$ the population and $V=v\varepsilon N$ persons immune at $t=0$,
+\begin{align}
+\tfrac{dS}{dt}&=-\beta S I/N, & \tfrac{dE}{dt}&=\beta S I/N-\sigma E,\label{eq:ode1}\\
+\tfrac{dI}{dt}&=\sigma E-\gamma I, & \tfrac{dR}{dt}&=\gamma I,\label{eq:ode2}
+\end{align}
+where $\beta$ [d$^{-1}$] is the effective transmission rate, $\sigma=1/D_E$ and $\gamma=1/D_I$
+[d$^{-1}$] are the progression and recovery rates, $R_0=\beta/\gamma$, and the initial effective
+reproduction number is $R_v=R_0(1-v\varepsilon)$. $S+E+I+R+V=N$ is conserved. The final
+susceptible fraction $s_\infty$ satisfies the implicit relation
+$\ln(s_\infty/s_0)=-R_0(s_0+i_0-s_\infty)$ \cite{hethcote2000}, which we solve independently
+(Brent's method) to verify the numerical solutions.
+
+\subsection{Agent-based formulation (both levels)}
+Each agent $i$ carries a disease state $x_i\in\{S,E,I,R,V\}$, a stage timer, its day of
+exposure and of infectiousness onset, the setting in which it was infected, a vaccination flag
+and (Level~2) its age and household. Agents meet in \emph{contact layers} $k$ (Fig.~\ref{fig:schematic}b),
+each partitioning agents into groups $g$ of size $n_g$. A member of group $g$ meets
+$c_{k,\mathrm{eff}}=\min(c_k,n_g-1)$ other members per day, where $c_k$ is the nominal daily
+contacts (households: everyone). Each contact with an infectious agent transmits with
+probability $p$, so the daily infection probability of susceptible agent $i$ is
+\begin{equation}
+P_i(t)=1-\exp\Big(-p\sum_k \frac{c_{k,\mathrm{eff}}}{n_{g_k(i)}-1}\, I_{k,g_k(i)}(t)\Big),
+\label{eq:pinf}
+\end{equation}
+where $I_{k,g}$ is the number of infectious members of $i$'s group in layer $k$. Equation
+(\ref{eq:pinf}) is always in $[0,1)$. The setting of each infection is drawn in proportion to
+the layer hazards. An exposed agent becomes infectious after $D_E$ whole days and recovers after
+a further $D_I$ days. With a single layer containing all agents, the expected number of new
+infections per day is $S[1-e^{-pcI/(N-1)}]\approx pcSI/N$, so the ABM reduces to
+(\ref{eq:ode1})--(\ref{eq:ode2}) with $\beta=pc$ and $R_0=pcD_I$. This is the link between the
+individual rules and the aggregate SEIR behaviour.
+
+\subsection{Two levels of refinement}
+\textbf{Level 1 (baseline ABM)} keeps every assumption of the SD model and changes only the
+representation: individuals, integer states, daily steps and demographic stochasticity.
+It has one community layer with $c=\bar c=11.57$ contacts/day (the mean of the Level-2 town), exponentially
+distributed $D_E$ and $D_I$ (means 10 and 8~d), and a random fraction $v$ of all agents is
+vaccinated. Its purpose is verification: its mean behaviour must match the SD model.
+
+\textbf{Level 2 (refined ABM)} adds, at a complexity suitable for a course project, the
+mechanisms that Hunter \emph{et al.}\ identified as central:
+(i) a synthetic town of 1336 households (mean size 3.74; 41\% of agents under 18) with
+preschool groups, single-age school classes ($\le$30 pupils), whole-school mixing, 131
+workplaces (mean size 12.2) and town-wide community mixing;
+(ii) weekday/weekend schedules (schools and workplaces closed at weekends, with more community
+contacts);
+(iii) near-fixed stage durations $D_E\sim\mathcal{N}(10,0.5^2)$ and
+$D_I\sim\mathcal{N}(8,0.5^2)$~d \cite{hunter2018open};
+(iv) age-dependent immunity: vaccination for agents aged $\ge$1 year with all-or-nothing
+effectiveness $\varepsilon=0.97$, and maternal antibodies protecting infants with probability
+0.5 \cite{hunter2018open};
+(v) two intervention options: household-clustered vaccine refusal (same coverage, with
+unvaccinated agents concentrated in whole households), and isolation of cases after 3 infectious
+days (approximate rash onset \cite{moss2012}) with compliance probability $q$.
+Level~2 therefore tests whether contact structure, duration distributions and clustering
+change the conclusions drawn from the SD and Level-1 models. The \emph{same} $R_0$ is imposed
+by calibrating $p$ (Section~\ref{sec:solution}).
+
+\begin{table}[t]
+\caption{Parameters, units and sources}
+\label{tab:params}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{2.1cm}l@{}}
+\toprule
+Symbol & Meaning & Value & Source \\ \midrule
+$R_0$ & basic reproduction number & 12 & \cite{hunter2018open,guerra2017}\\
+$D_E{=}1/\sigma$ & latent period & 10 d (SD 0.5 d) & \cite{hunter2018open}\\
+$D_I{=}1/\gamma$ & infectious period & 8 d (SD 0.5 d) & \cite{hunter2018open}\\
+$\beta$ & transmission rate (SD, L1) & $R_0\gamma=1.5$ d$^{-1}$ & derived\\
+$\varepsilon$ & vaccine effectiveness & 0.97 & \cite{hunter2018open}\\
+$v$ & vaccination coverage & 0--1 (base 0.85) & scenario\\
+$p$ & transmission probability per contact & L1 0.130, L2 0.161 & calibrated\\
+$c_k$ & contacts/day: class, school, work, community (weekday/weekend) & 10, 3, 6, 3/6 & assumed\\
+$N$ & number of agents & 5000 & assumed\\
+$q$ & isolation compliance & 0--0.75 & scenario\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Simplifying assumptions.} (A1) closed population over one season; (A2) lifelong
+immunity after recovery; (A3) all infected agents are equally infectious (no asymptomatic
+cases); (A4) contacts are re-drawn independently every day (Poisson approximation); (A5) the
+vaccine is all-or-nothing; (A6) household, school and work sizes follow documented illustrative
+distributions instead of census data; (A7) one index case, introduced at a random weekday.
+Table~\ref{tab:params} lists all parameters. Contact numbers are illustrative assumptions with
+magnitudes typical of contact surveys \cite{mossong2008}; the sensitivity analysis quantifies
+their influence.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig01_model_schematic.pdf}
+\caption{Model structure. (a) Agent disease states and transitions shared by both ABM levels.
+(b) Contact layers: Level~1 uses only homogeneous community mixing; Level~2 adds households,
+classes, schools and workplaces.}
+\label{fig:schematic}
+\end{figure*}
+
+% =====================================================================
+\section{Solution Methods}\label{sec:solution}
+\textbf{SD model.} Eqs.~(\ref{eq:ode1})--(\ref{eq:ode2}) are integrated with explicit Euler,
+$\mathbf{y}_{n+1}=\mathbf{y}_n+h\mathbf{f}(t_n,\mathbf{y}_n)$, and Heun's RK2,
+$\mathbf{k}_1=\mathbf{f}(t_n,\mathbf{y}_n)$, $\mathbf{k}_2=\mathbf{f}(t_n+h,\mathbf{y}_n+h\mathbf{k}_1)$,
+$\mathbf{y}_{n+1}=\mathbf{y}_n+\tfrac{h}{2}(\mathbf{k}_1+\mathbf{k}_2)$, with global errors
+$O(h)$ and $O(h^2)$ \cite{butcher2016}. Classical RK4 is included for comparison, and SciPy's
+DOP853 at relative tolerance $10^{-12}$ \cite{virtanen2020scipy} serves as the reference
+solution. Step sizes range from $h=2$ to $1/16$~d. Vaccination scenarios use RK2 with
+$h=0.1$~d.
+
+\textbf{ABMs.} The ABMs advance in daily steps: (1) evaluate Eq.~(\ref{eq:pinf}) for all
+susceptible agents from the states at the start of the day, (2) draw infections, (3) decrement
+stage timers and apply $E\!\rightarrow\! I$ and $I\!\rightarrow\! R$ transitions, and (4) set the
+newly exposed agents to $E$ with freshly drawn latent periods. A run stops when no $E$ or $I$
+agents remain; it takes 15--30~ms with NumPy arrays.
+
+\textbf{Monte Carlo design.} Each replicate uses its own seed from
+\texttt{numpy.random.SeedSequence}, so results do not depend on the number of worker
+processes. Parameter sweeps reuse the same seeds for every parameter value (common random
+numbers). We use 200 replicates per scenario, 100 per sweep point and 40 per heat-map cell.
+Means are reported with Student-$t$ 95\% confidence intervals (CI). The probability of a major
+outbreak ($\ge$1\% of $N$), $\pmaj$, is reported with Wilson intervals.
+
+\textbf{Calibration of $p$.} $R_0$ is estimated as the mean number of secondary cases caused by
+one random index case in a fully susceptible town, with onward transmission switched off. Each
+estimate uses 1500--3000 index cases. A fixed-point iteration
+$p\leftarrow pR_0^{\ast}/\hat R_0(p)$ gives $p=0.161$ for Level~2, with $\hat R_0=12.04\pm0.20$.
+For Level~1, $p=R_0/(\bar c D_I)=0.130$, and the simulated estimate is $11.5\pm0.6$.
+
+\textbf{Verification.} Thirty automated tests (pytest) check: conservation of $N$ and
+monotonicity of $S$ and $R$ in every run; exact stage timing and rejection of invalid state
+transitions; exact vaccination coverage, eligibility and clustering; reproducibility for a fixed
+seed; the observed orders of Euler, RK2 and RK4; agreement of the ODE final size with the
+implicit relation and with the textbook value 0.797 for $R_0=2$; agreement of the Level-1
+major-outbreak final size with the SD model; and rejection of invalid configurations.
+
+% =====================================================================
+\section{Results}
+\subsection{Numerical solution of the SD model}
+With $h=2$~d, Euler delays the epidemic peak and overshoots it by 154 persons, while RK2 is
+within 9 persons of the reference. The observed orders of convergence
+are 1.00 (Euler), 1.98 (RK2) and 3.99 (RK4) (Fig.~\ref{fig:ode}). At $h=1$~d the maximum error in $I(t)$ is 360, 26
+and 0.08 persons, respectively. RK2 with $h=0.1$~d therefore gives errors well below one person,
+and its final sizes agree with the implicit relation to six significant digits (e.g.\ 0.144573
+at $v=0.85$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig02b_convergence_single.pdf}
+\caption{SD model without vaccination ($R_0=12$, $N=5000$, one index case): maximum absolute
+error in $I(t)$ against the DOP853 reference, for each step size (log--log).}
+\label{fig:ode}
+\end{figure}
+
+\subsection{Level 1 versus the SD model (verification)}
+Fig.~\ref{fig:seir} (a) and Table~\ref{tab:scen} show that, conditional on a major outbreak,
+the Level-1 ABM reproduces the SD final size (1.000, 0.514, 0.145 for $v=0$, 0.5, 0.85) and peak
+size (1402 vs 1401 agents without vaccination). The epidemic curve is slightly later (peak on day
+43 vs 38) because of discrete daily steps and the random timing of take-off. Unlike the SD model,
+the ABM can go extinct by chance: with one index case $\pmaj=0.515$ at $v=0.85$, against the
+branching-process prediction $1-1/R_v=0.525$ for exponential infectious periods. Unconditional means are therefore lower (Fig.~\ref{fig:cov}a).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig03_seir_dynamics.pdf}
+\caption{SEIR dynamics without vaccination (200 runs per level). Solid lines: mean of runs with
+a major outbreak; bands: 5--95th percentile of all runs; dashed lines: SD model (RK2).}
+\label{fig:seir}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Vaccination scenarios (one index case; ABM: 200 runs). Peak and day of peak are
+averaged over major outbreaks.}
+\label{tab:scen}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Coverage & Model & $\pmaj$ & Attack rate (95\% CI) & Peak $I$ & Peak day \\ \midrule
+\multirow{3}{*}{0\%}  & SD   & 0.917$^\dagger$ & 1.000 & 1401 & 38 \\
+                      & L1   & 0.965 & 0.965 (0.939--0.991) & 1402 & 43 \\
+                      & L2   & 1.000 & 0.986 (0.986--0.987) & 2210 & 56 \\ \midrule
+\multirow{3}{*}{50\%} & SD   & 0.838$^\dagger$ & 0.514 & 582 & 55 \\
+                      & L1   & 0.890 & 0.457 (0.435--0.480) & 587 & 60 \\
+                      & L2   & 0.990 & 0.505 (0.498--0.512) & 808 & 69 \\ \midrule
+\multirow{3}{*}{85\%} & SD   & 0.525$^\dagger$ & 0.145 & 66 & 129 \\
+                      & L1   & 0.515 & 0.075 (0.065--0.085) & 75 & 132 \\
+                      & L2   & 0.800 & 0.115 (0.107--0.123) & 100 & 117 \\ \midrule
+\multirow{3}{*}{95\%} & SD   & 0$^\dagger$ & 0.003 & -- & -- \\
+                      & L1   & 0.045 & 0.002 (0.001--0.002) & 9 & 93 \\
+                      & L2   & 0.085 & 0.003 (0.002--0.003) & 10 & 143 \\ \bottomrule
+\multicolumn{6}{@{}p{0.97\columnwidth}@{}}{$^\dagger$Branching-process value $1-1/R_v$; for fixed
+infectious periods (Poisson offspring): 1.000, 0.998, 0.823, 0.}
+\end{tabular}
+\end{table}
+
+\subsection{Effect of the Level-2 refinements}
+With the same $R_0$, the Level-2 epidemic is later but sharper (Fig.~\ref{fig:seir}b): its
+peak without vaccination is 58\% higher (2210 vs 1402 agents) and occurs on day 56 instead of
+43, and the outbreak ends sooner (86 vs 140 days). Near-fixed durations synchronise the generations, as predicted by Wearing
+\emph{et al.} \cite{wearing2005}. Near-fixed infectious periods also make chance
+extinction less likely. $\pmaj$ at $v=0.85$ rises from 0.52 to 0.80, close to the Poisson
+branching prediction of 0.82 (Fig.~\ref{fig:cov}b). The mean attack rate at 85\% coverage is
+therefore 1.5 times larger in Level~2 (11.5\% vs 7.5\%). In Level~2 without vaccination, 47\% of
+transmissions occur in the community, 23\% in households, 19.5\% in school classes and schools
+and 11\% at work.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig06_coverage_sweep.pdf}
+\caption{Vaccination-coverage sweep (100 runs per point, 95\% CI). (a) Mean attack rate of the
+SD model (final-size relation) and both ABMs; the vertical line marks $v_c=0.945$. (b)
+Probability of a major outbreak against branching-process theory for exponential (Level~1) and
+fixed (Level~2) infectious periods.}
+\label{fig:cov}
+\end{figure*}
+
+\subsection{Vaccination coverage and transmission probability}
+The attack rate falls almost linearly with coverage and vanishes near $v_c=0.945$ in all models
+(Fig.~\ref{fig:cov}a). Near the threshold, however, the ABMs still produce sizeable stochastic
+outbreaks: at $v=0.95$ ($R_v=0.94$), Level~2 gives a major outbreak in 8.5\% of runs. In Level~2,
+$R_0$ grows sublinearly with $p$ (3.5, 9.3, 12.1, 16.7 for $p=0.04$, 0.12, 0.16, 0.24), whereas
+in Level~1 $R_0=p\bar cD_I$ is linear (3.7 to 22.4). Within a household, repeated contacts
+between the same people cannot infect anyone twice, so the effective contact pool saturates
+\cite{ball1997}. Fig.~\ref{fig:heat} combines both factors. The empirical outbreak boundary
+follows the curve $v_c(p)=(1-1/R_0(p))/\varepsilon$, so the coverage needed for herd immunity
+rises from 0.74 to 0.97 as $p$ increases from 0.04 to 0.24.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\columnwidth]{fig08_heatmap_p_coverage.pdf}
+\caption{Level 2: mean attack rate over transmission probability $p$ and coverage $v$ (40 runs
+per cell). Curve: critical coverage implied by the Monte Carlo estimate of $R_0(p)$.}
+\label{fig:heat}
+\end{figure}
+
+\subsection{Sensitivity analysis}
+Fig.~\ref{fig:sens} reports one-at-a-time $\pm20\%$ changes (coverage 0.80/0.90 and
+effectiveness 0.93/0.99) around the baseline $v=0.85$, with $p$ held fixed. In all three models,
+coverage and vaccine effectiveness dominate: in Level~2, $v=0.80$ raises the attack rate from
+11.0\% to 17.2\%, and $v=0.90$ lowers it to 4.7\%. A 20\% lower recovery rate $\gamma$ (longer
+infectiousness) raises $R_0$ proportionally and increases the attack rate by 2.5~pp and the peak
+by 67\%. The progression rate $\sigma$ leaves the final size unchanged, as the final-size relation
+predicts, but shifts the timing (SD peak day 145 vs 118 for $\sigma\times0.8$ vs $\times1.2$) and
+the peak height ($\pm$10\%). Class contacts matter little ($\le$0.4~pp); community contacts
+matter more ($-1.7/+1.5$~pp).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig09_sensitivity_tornado.pdf}
+\caption{One-at-a-time sensitivity at $v=0.85$ (200 runs per bar, common random numbers). Top:
+change in mean attack rate (percentage points); bottom: relative change in mean peak
+prevalence.}
+\label{fig:sens}
+\end{figure*}
+
+\subsection{Interventions (Level 2)}
+Concentrating the same number of unvaccinated agents in whole households (200 runs per
+point) raises the mean attack rate from 10.8\% to 15.6\% at $v=0.85$, from 4.4\% to 10.0\% at 0.90, and
+from 0.4\% to 3.5\% at 0.95. At 0.95, $\pmaj$ rises from 0.15 to 0.62, in line with Salath\'e and
+Bonhoeffer \cite{salathe2008}. Isolating cases after 3 infectious days
+reduces the attack rate at $v=0.85$ from 11.1\% to 3.5\% with 75\% compliance. Without
+vaccination its effect is negligible (98.6\% to 97.9\%), because most transmission occurs before
+isolation and $R_0$ is far above 1.
+
+
+
+% =====================================================================
+\section{Discussion and Limitations}
+The model hierarchy separates three effects. (1) Representing individuals stochastically
+(Level~1) adds early extinction and variability but leaves the conditional mean dynamics of the
+SD model unchanged, as expected for homogeneous mixing \cite{rahmandad2008}. (2) Realistic
+stage durations and contact structure (Level~2) change the epidemic curve and the outbreak
+probability at identical $R_0$. (3) Heterogeneous immunity, such as clustered refusal, can
+sustain outbreaks above the classical threshold. For policy, average coverage above $v_c$ is
+therefore not enough on its own: local coverage and rapid case isolation also matter.
+
+\textbf{Limitations.} The town and the contact numbers are synthetic and illustrative rather
+than census-based. $p$ is calibrated to an assumed $R_0$, not to outbreak data, so absolute
+numbers are not forecasts. Contacts are re-drawn daily, with no persistent friendships or
+movement between towns. A1--A5 exclude waning immunity, asymptomatic infection and
+behavioural change. The one-at-a-time analysis ignores parameter interactions, apart from the
+$p\times v$ sweep.
+
+% =====================================================================
+\section{Conclusion and Future Work}
+We formulated and solved three SEIR models of a measles-like outbreak: an SD model solved
+with Euler, RK2 and RK4; a Level-1 homogeneous ABM, verified against the SD model and against
+branching-process theory; and a Level-2 structured ABM inspired by Hunter \emph{et al.}
+Vaccination coverage near the herd-immunity threshold ($v_c=0.945$) is the dominant control
+parameter. The Level-2 refinements raise the major-outbreak probability at 85\% coverage from
+0.52 to 0.80, and clustered refusal increases outbreak size substantially at equal coverage.
+Future work includes census-based populations (e.g.\ CAPMAS data for Egyptian towns) and
+contact-survey data; calibration to surveillance data with approximate Bayesian computation;
+global (Sobol) sensitivity analysis; persistent contact networks and multiple towns with
+commuting; and two-dose vaccination schedules with waning immunity.
+
+\section*{Team Contributions}
+% TEAM 12: confirm or edit this allocation so that it reflects the work each member actually did.
+Responsibilities: A.~S.~G.~El-Shennawy, project coordination, integration and report
+editing; A.~W.~S.~Mahmoud, literature review and problem formulation; A.~H.~A.~Saleh,
+mathematical formulation, assumptions and SD solvers; M.~E.-S.~Abdelaziz, agent-based
+implementation and testing; M.~A.~M.~El-Sayed, experiments, figures and presentation. All members reviewed the model, results and report.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
