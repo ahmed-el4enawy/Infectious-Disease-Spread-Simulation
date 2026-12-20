@@ -219,6 +219,21 @@ class Deck:
         self.rec["ops"].append(("image", str(path), x, y, w, h))
         return x, y, w, h
 
+    def figure(self, path, x, y, w=None, h=None, pad=0.06):
+        y += 0.1
+        im = Image.open(path)
+        ar = im.size[0] / im.size[1]
+        if w is not None and h is not None:
+            w2, h2 = (h * ar, h) if w / h > ar else (w, w / ar)
+        elif w is not None:
+            w2, h2 = w, w / ar
+        else:
+            w2, h2 = h * ar, h
+        cx, cy = (x + (w - w2) / 2, y + (h - h2) / 2) if (w and h) else (x, y)
+        self.rect(cx - pad, cy - pad, w2 + 2 * pad, h2 + 2 * pad, WHITE, line="E4DCCB",
+                  rounded=True)
+        return self.image(path, cx, cy, w=w2, h=h2)
+
     def table(self, x, y, w, col_w, rows, header_fill=INK, size=13, row_h=0.36,
               fills=None):
         """``rows``: list of lists of strings; first row is the header."""
@@ -500,67 +515,60 @@ def build(preview: bool = False) -> Path:
                                     "effective)", color=BLUE)
     D.stat(0.6, 4.95, 3.6, "1 case", "is enough to start an outbreak, so chance matters",
            color=TEAL)
-    D.card(4.6, 1.55, 8.15, 2.05, "Problem statement", [
-        "Predict the probability, size, peak and timing of an outbreak in a town started by "
-        "one infectious person, and how they depend on transmission probability p, "
-        "coverage v, progression rate \u03c3 and recovery rate \u03b3"],
-        accent=ORANGE, tint=TINT_ORANGE, size=16)
-    D.card(4.6, 3.8, 8.15, 3.05, "Objectives", [
-        "Formulate SEIR in system-dynamics and agent-based frameworks",
-        "Build two explicit levels of ABM refinement and verify the simpler one",
-        "Solve with Euler / RK2 and Monte Carlo simulation",
-        "Run vaccination, transmission and sensitivity experiments",
-        "Identify which assumptions change the policy conclusions"],
-        accent=BLUE, tint=TINT_BLUE, size=16)
+    D.card(4.6, 1.55, 8.15, 2.15, "Problem", [
+        "How likely, how big and how fast is an outbreak after one infectious person "
+        "arrives, and how does it depend on vaccination and transmission?"],
+        accent=ORANGE, tint=TINT_ORANGE, size=17)
+    D.card(4.6, 3.9, 8.15, 2.95, "Objectives", [
+        "Model SEIR as system dynamics and as agents",
+        "Refine the agent model in two levels",
+        "Test vaccination coverage and transmission probability",
+        "Check which assumptions change the conclusions"],
+        accent=BLUE, tint=TINT_BLUE, size=17)
     D.footer(2)
 
     # 3 ── Literature review ----------------------------------------------------------
     D.new_slide(WHITE)
     D.title("Literature review: from compartments to agents")
     cw = 3.95
-    D.card(0.6, 1.45, cw, 4.25, "Compartmental models", [
-        "Kermack & McKendrick 1927: threshold and final size",
-        "Hethcote 2000: SEIR, vaccination thresholds",
-        "Lin et al. 2020: causal loops become SD stocks and flows",
-        "Wearing 2005, Lloyd 2001: exponential durations distort timing"],
-        accent=GREY, tint=TINT_GREY, badge="1", size=15, head_size=16)
-    D.card(0.6 + cw + 0.25, 1.45, cw, 4.25, "Agent-based models", [
-        "EpiSims (Eubank 2004); influenza (Ferguson, Longini 2005; Germann 2006)",
-        "Covasim (Kerr 2021); POLYMOD contacts (Mossong 2008)",
-        "ABM vs ODE (Rahmandad & Sterman 2008)",
-        "Clustered refusal (Salath\u00e9 & Bonhoeffer 2008)"],
-        accent=BLUE, tint=TINT_BLUE, badge="2", size=15, head_size=16)
-    D.card(0.6 + 2 * (cw + 0.25), 1.45, cw, 4.25, "Primary: Hunter et al. 2018", [
-        "Measles, Schull 2012 outbreak + 32 Irish towns",
-        "NetLogo; 2011 census agents; GIS; 2-hour steps",
-        "SEIR: latent N(10, 0.5\u00b2) d, infectious N(8, 0.5\u00b2) d",
-        "R0 = 12; vaccine immunity 97%"],
-        accent=ORANGE, tint=TINT_ORANGE, badge="3", size=15, head_size=16)
-    D.rect(0.6, 5.9, W - 1.2, 0.95, INK, rounded=True)
-    D.text(0.85, 5.95, W - 1.7, 0.85, {"runs": [
+    D.card(0.6, 1.45, cw, 3.95, "Compartmental models", [
+        "Kermack & McKendrick: epidemic threshold",
+        "Hethcote: SEIR and vaccination",
+        "Lin et al.: stocks and flows"],
+        accent=GREY, tint=TINT_GREY, badge="1", size=17, head_size=17)
+    D.card(0.6 + cw + 0.25, 1.45, cw, 3.95, "Agent-based models", [
+        "EpiSims, Covasim: large-scale agents",
+        "Rahmandad & Sterman: ABM vs ODE",
+        "Salath\u00e9 & Bonhoeffer: clustered refusal"],
+        accent=BLUE, tint=TINT_BLUE, badge="2", size=17, head_size=17)
+    D.card(0.6 + 2 * (cw + 0.25), 1.45, cw, 3.95, "Our base: Hunter et al.", [
+        "Measles in 32 Irish towns",
+        "Latent 10 d, infectious 8 d",
+        "R0 = 12, vaccine 97% effective"],
+        accent=ORANGE, tint=TINT_ORANGE, badge="3", size=17, head_size=17)
+    D.rect(0.6, 5.65, W - 1.2, 1.2, INK, rounded=True)
+    D.text(0.9, 5.65, W - 1.8, 1.2, {"runs": [
         ("Our adaptation: ", {"bold": True, "color": "F9A77C"}),
-        ("we keep their natural history, R0, vaccine effectiveness and household / school / "
-         "work / community structure, and replace census + GIS with a synthetic town and "
-         "daily contact layers in Python. We add SD and homogeneous levels to isolate each "
-         "assumption.", {"color": WHITE})], "size": 14}, anchor="middle", margin=0)
+        ("same disease and town structure, built as a synthetic town in Python, with an "
+         "SD baseline and a simple Level 1 to isolate each assumption.",
+         {"color": WHITE})], "size": 17}, anchor="middle", margin=0)
     D.footer(3)
 
     # 4 ── Model hierarchy -----------------------------------------------------------
     D.new_slide(WHITE)
-    D.title("Model hierarchy: one SD model, two levels of refinement")
+    D.title("One SD model, two agent-based levels")
     bx = [(0.6, GREY, TINT_GREY, "SD reference model", "System dynamics", [
-        "Aggregate SEIR ODEs", "Deterministic, homogeneous", "Euler / RK2 (RK4 check)"],
+        "Aggregate SEIR equations", "Deterministic", "Euler, RK2 (RK4 check)"],
         "Tests: analytical baseline, final-size check"),
           (4.85, BLUE, TINT_BLUE, "Level 1 ABM", "Refinement 1: individuals + chance", [
-              "5000 agents, daily steps", "Homogeneous random mixing",
-              "Exponential stage durations", "Random vaccination"],
+              "5000 agents, daily steps", "Everyone mixes at random",
+              "Random vaccination"],
            "Tests: mean-field limit = SD (verification)"),
           (9.1, ORANGE, TINT_ORANGE, "Level 2 ABM", "Refinement 2: structure + heterogeneity", [
-              "Households, classes, schools, work, community",
+              "Households, schools, work, community",
               "Weekday / weekend schedule",
-              "Durations N(10, 0.5\u00b2), N(8, 0.5\u00b2) d",
-              "Vaccination from age 1, maternal immunity",
-              "Clustered refusal, case isolation"],
+              "Near-fixed stage durations",
+              "Clustered refusal, isolation"],
            "Tests: do structure and durations change conclusions?")]
     for x, col, tint, head, sub, items, tests in bx:
         D.rect(x, 1.5, 3.65, 4.3, tint, rounded=True)
@@ -579,7 +587,7 @@ def build(preview: bool = False) -> Path:
 
     # 5 ── SD model & numerics --------------------------------------------------------
     D.new_slide(WHITE)
-    D.title("System-dynamics SEIR model and its numerical solution")
+    D.title("SD model and its numerical solution")
     D.rect(0.6, 1.45, 5.75, 5.35, TINT_GREY, rounded=True)
     D.image(eq["eq_ode"], 0.85, 1.6, w=None, h=2.3)
     D.text(0.85, 4.0, 5.3, 0.9, [
@@ -588,7 +596,7 @@ def build(preview: bool = False) -> Path:
         {"text": "V = v\u03b5N persons immune at t = 0;  S+E+I+R+V = N", "size": 14,
          "color": MUTED}], margin=0)
     D.image(eq["eq_methods"], 0.85, 4.95, w=5.3)
-    D.image(fig("fig02b_convergence_single"), 6.7, 1.45, w=6.0, h=4.05)
+    D.figure(fig("fig02b_convergence_single"), 6.7, 1.4, w=6.0, h=3.9)
     D.stat(6.8, 5.55, 2.0, "1.00", "Euler order", color=BLUE, value_size=30, label_size=13)
     D.stat(8.85, 5.55, 2.0, "1.98", "RK2 order", color=ORANGE, value_size=30, label_size=13)
     D.stat(10.9, 5.55, 2.0, "3.99", "RK4 order", color=TEAL, value_size=30, label_size=13)
@@ -596,13 +604,13 @@ def build(preview: bool = False) -> Path:
 
     # 6 ── ABM formulation -------------------------------------------------------------
     D.new_slide(WHITE)
-    D.title("Agent-based formulation: rules to SEIR dynamics")
-    D.image(fig("fig01_model_schematic"), 1.4, 1.3, w=W - 2.8)
-    y0 = 1.3 + (W - 2.8) / 3.324 + 0.12
+    D.title("Agent-based model: simple daily rules")
+    D.figure(fig("fig01_model_schematic"), 1.4, 1.3, w=W - 2.8)
+    y0 = 1.3 + (W - 2.8) / 3.324 + 0.35
     hh = H - 0.55 - y0
     D.card(0.6, y0, 3.95, hh, "Agent attributes", [
-        "State, stage timer, exposure and onset day",
-        "Infection setting, vaccinated, age, household"], accent=GREY, tint=TINT_GREY,
+        "State and stage timer",
+        "Age, household, vaccinated"], accent=GREY, tint=TINT_GREY,
         size=14, head_size=17)
     D.card(4.8, y0, 3.95, hh, "Daily update", [
         "Hazards from start-of-day states", "Draw infections, then E\u2192I, I\u2192R timers"],
@@ -613,32 +621,29 @@ def build(preview: bool = False) -> Path:
 
     # 7 ── Assumptions & parameters -----------------------------------------------------
     D.new_slide(WHITE)
-    D.title("Simplifying assumptions and parameters")
+    D.title("Assumptions and parameters")
     D.card(0.6, 1.45, 5.2, 5.4, "Assumptions", [
         "A1 Closed population, one season",
         "A2 Lifelong immunity after recovery",
         "A3 All cases equally infectious",
         "A4 Contacts re-drawn every day",
         "A5 All-or-nothing vaccine",
-        "A6 Synthetic town (illustrative distributions)",
+        "A6 Synthetic town",
         "A7 One index case, random weekday"], accent=ORANGE, tint=TINT_ORANGE, size=19)
-    D.table(6.1, 1.5, 6.65, [1.25, 2.6, 1.6, 1.2], [
-        ["Symbol", "Meaning", "Value", "Source"],
-        ["R0", "basic reproduction number", "12", "Hunter 2018"],
-        ["D_E = 1/\u03c3", "latent period", "10 d (SD 0.5)", "Hunter 2018"],
-        ["D_I = 1/\u03b3", "infectious period", "8 d (SD 0.5)", "Hunter 2018"],
-        ["\u03b5", "vaccine effectiveness", "0.97", "Hunter 2018"],
-        ["v", "vaccination coverage", "0-1 (base 0.85)", "scenario"],
-        ["p", "transmission prob. / contact", "L1 0.130, L2 0.161", "calibrated"],
-        ["c_k", "contacts/day: class, school, work, community", "10, 3, 6, 3 (6 wkend)",
-         "assumed"],
-        ["N", "agents in the town", "5000", "assumed"]], size=13)
+    D.table(6.1, 1.5, 6.65, [2.3, 2.45, 1.9], [
+        ["Parameter", "Value", "Source"],
+        ["Basic reproduction number R0", "12", "Hunter 2018"],
+        ["Latent / infectious period", "10 d / 8 d", "Hunter 2018"],
+        ["Vaccine effectiveness", "97%", "Hunter 2018"],
+        ["Vaccination coverage", "0 to 100%", "scenario"],
+        ["Transmission prob. p", "0.130 / 0.161", "calibrated"],
+        ["Agents in the town", "5000", "assumed"]], size=15, row_h=0.5)
     D.footer(7)
 
     # 10 ── Results: verification + dynamics --------------------------------------------
     D.new_slide(WHITE)
     D.title("Level 1 matches the SD model; Level 2 peaks later")
-    D.image(fig("fig03_seir_dynamics"), 0.6, 1.35, w=W - 1.2)
+    D.figure(fig("fig03_seir_dynamics"), 0.6, 1.35, w=W - 1.2)
     ys = 1.35 + (W - 1.2) / 3.411 + 0.25
     D.stat(0.7, ys, 3.9, "0.145 = 0.145", "Level-1 final size (major outbreaks) equals the "
                                           "SD final size at 85% coverage", color=BLUE,
@@ -651,10 +656,12 @@ def build(preview: bool = False) -> Path:
 
     # 11 ── Results: vaccination scenarios -----------------------------------------------
     D.new_slide(WHITE)
-    D.title("Vaccination scenarios: infection curves, peak and total")
-    D.image(fig("fig04_vaccination_curves"), 0.5, 1.3, w=8.35)
-    D.image(fig("fig05_peak_total_comparison"), 0.5, 1.3 + 8.35 / 3.297 + 0.1, w=8.35)
-    D.card(9.1, 1.45, 3.65, 5.4, "Key numbers", [
+    D.title("More vaccination, smaller outbreaks")
+    a4 = Image.open(fig("fig04_vaccination_curves")).size
+    h4 = 7.9 * a4[1] / a4[0]
+    D.figure(fig("fig04_vaccination_curves"), 0.6, 1.3, w=7.9)
+    D.figure(fig("fig05_peak_total_comparison"), 0.6, 1.3 + h4 + 0.3, w=7.9)
+    D.card(8.9, 1.45, 3.85, 5.4, "Key numbers", [
         {"text": "0%: 99% infected (Level 2)", "size": 18, "bullet": True, "space_after": 8},
         {"text": "50%: about half infected", "size": 18, "bullet": True, "space_after": 8},
         {"text": "85%: mean attack 7.5% (L1) vs 11.5% (L2)", "size": 18, "bullet": True,
@@ -664,8 +671,8 @@ def build(preview: bool = False) -> Path:
 
     # 12 ── Results: coverage sweep ------------------------------------------------------
     D.new_slide(WHITE)
-    D.title("Coverage threshold and probability of a major outbreak")
-    D.image(fig("fig06_coverage_sweep"), 0.6, 1.4, w=W - 1.2)
+    D.title("Herd immunity near 94.5% coverage")
+    D.figure(fig("fig06_coverage_sweep"), 0.6, 1.4, w=W - 1.2)
     ys = 1.4 + (W - 1.2) / 3.798 + 0.3
     D.stat(0.7, ys, 3.9, "v_c = 0.945", "herd-immunity coverage for R0 = 12, \u03b5 = 0.97; "
                                         "attack rate is close to 0 beyond it", color=GREY,
@@ -678,9 +685,9 @@ def build(preview: bool = False) -> Path:
 
     # 13 ── Results: transmission probability ---------------------------------------------
     D.new_slide(WHITE)
-    D.title("Transmission probability: R0(p) and the p x v plane")
-    D.image(fig("fig07_transmission_probability"), 0.5, 1.45, w=8.4)
-    D.image(fig("fig08_heatmap_p_coverage"), 9.05, 1.35, w=3.8)
+    D.title("Transmission probability moves the threshold")
+    D.figure(fig("fig07_transmission_probability"), 0.5, 1.45, w=8.4)
+    D.figure(fig("fig08_heatmap_p_coverage"), 9.05, 1.35, w=3.8)
     D.card(0.6, 4.25, 8.2, 2.6, "What it shows", [
         "Level 2: R0 grows sublinearly with p (3.5 to 16.7) because household contacts "
         "saturate",
@@ -693,8 +700,8 @@ def build(preview: bool = False) -> Path:
 
     # 14 ── Results: sensitivity ----------------------------------------------------------
     D.new_slide(WHITE)
-    D.title("Sensitivity analysis (one-at-a-time, \u00b120%)")
-    D.image(fig("fig09_sensitivity_tornado"), 0.5, 1.3, w=8.9)
+    D.title("Coverage and vaccine effectiveness matter most")
+    D.figure(fig("fig09_sensitivity_tornado"), 0.5, 1.3, w=8.9)
     D.card(9.6, 1.45, 3.15, 5.4, "Findings", [
         {"text": "Coverage and vaccine effectiveness dominate", "size": 18, "bullet": True,
          "space_after": 8},
@@ -707,8 +714,8 @@ def build(preview: bool = False) -> Path:
 
     # 15 ── Results: interventions ---------------------------------------------------------
     D.new_slide(WHITE)
-    D.title("Interventions: clustered refusal and case isolation")
-    D.image(fig("fig10_interventions"), 0.6, 1.35, w=W - 1.2)
+    D.title("Clustered refusal hurts, isolation helps")
+    D.figure(fig("fig10_interventions"), 0.6, 1.35, w=W - 1.2)
     ys = 1.35 + (W - 1.2) / 3.514 + 0.25
     D.stat(0.7, ys, 3.9, "4.4% to 10.0%", "attack rate at 90% coverage: random vs "
                                           "household-clustered refusal", color=VIOLET_HEX,
@@ -721,18 +728,18 @@ def build(preview: bool = False) -> Path:
 
     # 16 ── Discussion, limitations, future work ---------------------------------------------
     D.new_slide(WHITE)
-    D.title("Discussion, limitations and future work")
-    D.card(0.6, 1.45, 3.95, 5.4, "What we learned", [
+    D.title("Discussion and future work")
+    D.card(0.6, 1.6, 3.95, 4.6, "What we learned", [
         "Chance (L1) changes risk, not the mean dynamics",
         "Durations and structure (L2) change curve shape and outbreak probability",
         "Clustered refusal keeps outbreaks going above v_c"],
         accent=BLUE, tint=TINT_BLUE, badge="1", size=18)
-    D.card(4.8, 1.45, 3.95, 5.4, "Limitations", [
+    D.card(4.8, 1.6, 3.95, 4.6, "Limitations", [
         "Synthetic town, illustrative contact numbers",
         "p calibrated to an assumed R0, not to data",
         "Daily re-drawn contacts; no waning or asymptomatic cases",
         "One-at-a-time sensitivity"], accent=ORANGE, tint=TINT_ORANGE, badge="2", size=18)
-    D.card(9.0, 1.45, 3.75, 5.4, "Future work", [
+    D.card(9.0, 1.6, 3.75, 4.6, "Future work", [
         "Census-based towns (e.g. CAPMAS)",
         "Calibration to surveillance data (ABC)",
         "Global (Sobol) sensitivity",
@@ -744,14 +751,10 @@ def build(preview: bool = False) -> Path:
     D.new_slide(INK)
     D.title("Conclusions", color=WHITE)
     items = [
-        ("1", BLUE, "Three SEIR models were formulated and solved: an SD model with Euler / "
-                    "RK2 (orders 1 and 2 confirmed) and two ABM levels with Monte Carlo"),
-        ("2", TEAL, "Level 1 matches the SD model and branching theory, which verifies the "
-                    "ABM engine"),
-        ("3", ORANGE, "At equal R0, Level-2 structure raises the major-outbreak probability "
-                      "at 85% coverage from 0.52 to 0.80"),
-        ("4", YELLOW, "Coverage near v_c = 94.5% is the dominant lever; local clustering of "
-                      "refusal can undo it")]
+        ("1", BLUE, "One SD model (Euler and RK2, orders confirmed) and two agent-based levels"),
+        ("2", TEAL, "Level 1 matches the SD model, which verifies the simulation engine"),
+        ("3", ORANGE, "Town structure raises the chance of a major outbreak at 85% coverage from 0.52 to 0.80"),
+        ("4", YELLOW, "Coverage near 94.5% is the key lever, but clustered refusal can undo it")]
     for k, (n, col, txt) in enumerate(items):
         y = 1.55 + k * 1.3
         D.circle(0.8, y + 0.1, 0.7, col, n, size=22, color=INK if col == YELLOW else WHITE)
