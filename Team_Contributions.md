@@ -7,11 +7,11 @@
 
 | Member | Proposed responsibility | Presentation slides |
 |---|---|---|
-| Ahmed Salah Geoushy El-Shennawy | Project coordination, integration, report editing, discussion and conclusions | 1, 16–18 |
+| Ahmed Salah Geoushy El-Shennawy | Project coordination, integration, report editing, discussion and conclusions | 1, 14–16 |
 | Ahmed Wael Sheneif Mahmoud | Literature review, problem definition, objectives | 2–3 |
 | Ahmed Hashem Ahmed Saleh | Mathematical formulation, SD model, numerical solvers (Euler/RK2) | 4–6 |
-| Mohamed El-Sayed Abdelaziz | ABM implementation (Levels 1 and 2), assumptions, testing | 7–9 |
-| Mostafa Ayman Mohamed El-Sayed | Experiments, statistical analysis, figures, presentation design | 10–15 |
+| Mohamed El-Sayed Abdelaziz | ABM implementation (Levels 1 and 2), assumptions, testing | 7–8 |
+| Mostafa Ayman Mohamed El-Sayed | Experiments, statistical analysis, figures, presentation design | 9–13 |
 
 ## Confirmation
 
