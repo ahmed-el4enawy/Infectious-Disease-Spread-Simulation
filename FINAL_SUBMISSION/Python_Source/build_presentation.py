@@ -32,20 +32,23 @@ OUT_DIR = ROOT / "presentation"
 ASSETS = OUT_DIR / "figures"
 
 # ---- theme ----------------------------------------------------------------
-INK = "14213D"        # dominant dark navy (title / conclusion backgrounds)
-TEXT = "1F2937"
-MUTED = "5B6472"
+INK = "12323B"        # dominant deep teal (title / conclusion backgrounds)
+TEXT = "12323B"
+MUTED = "5E7077"
+CREAM = "F8F4EC"     # slide background
 WHITE = "FFFFFF"
 BLUE = "257DE0"       # Level 1 / S
 ORANGE = "F47230"     # Level 2 / E
 TEAL = "00B894"       # I
 YELLOW = "F2A600"     # R
 GREY = "4D4D4D"       # SD model / V
-TINT_BLUE, TINT_ORANGE, TINT_TEAL, TINT_GREY = "EAF3FD", "FDEEE6", "E3F6F1", "F1F3F5"
-HEAD_FONT, BODY_FONT = "Cambria", "Calibri"
+TINT_BLUE, TINT_ORANGE, TINT_TEAL, TINT_GREY = "E3EEF4", "F7E7DC", "E1F0EA", "F0EADB"
+HEAD_FONT, BODY_FONT = "Arial", "Arial"
 W, H = 13.333, 7.5
 
 FONT_FILES = {
+    ("Arial", False): "C:/Windows/Fonts/arial.ttf",
+    ("Arial", True): "C:/Windows/Fonts/arialbd.ttf",
     ("Calibri", False): "C:/Windows/Fonts/calibri.ttf",
     ("Calibri", True): "C:/Windows/Fonts/calibrib.ttf",
     ("Cambria", False): "C:/Windows/Fonts/cambria.ttc",
@@ -91,6 +94,8 @@ class Deck:
 
     # -- slide ---------------------------------------------------------------
     def new_slide(self, bg: str = WHITE):
+        if bg == WHITE:
+            bg = CREAM
         slide = self.prs.slides.add_slide(self.blank)
         fill = slide.background.fill
         fill.solid()
@@ -183,6 +188,8 @@ class Deck:
                 r.font.italic = ro.get("italic", pd.get("italic", False))
                 r.font.name = ro.get("font", font)
                 r.font.color.rgb = rgb(ro.get("color", pd.get("color", TEXT)))
+                if pd.get("spacing"):
+                    r._r.get_or_add_rPr().set("spc", str(pd["spacing"]))
             if pd.get("bullet"):
                 pPr = p._p.get_or_add_pPr()
                 indent = Emu(Inches(0.22))
@@ -254,8 +261,28 @@ class Deck:
         return sum(heights)
 
     # -- composite helpers ------------------------------------------------------
-    def title(self, text, color=TEXT, y=0.38, size=32):
-        self.text(0.6, y, W - 1.2, 0.85, {"text": text, "size": size, "bold": True,
+    SECTIONS = {2: ("PROBLEM", "WHY THIS PROJECT"), 3: ("BACKGROUND", "LITERATURE REVIEW"),
+                4: ("MODELS", "HIERARCHY"), 5: ("MODELS", "SYSTEM DYNAMICS"),
+                6: ("MODELS", "AGENT-BASED"), 7: ("MODELS", "ASSUMPTIONS"),
+                8: ("RESULTS", "VERIFICATION"), 9: ("RESULTS", "VACCINATION SCENARIOS"),
+                10: ("RESULTS", "COVERAGE THRESHOLD"), 11: ("RESULTS", "TRANSMISSION"),
+                12: ("RESULTS", "SENSITIVITY"), 13: ("RESULTS", "INTERVENTIONS"),
+                14: ("WRAP-UP", "DISCUSSION"), 15: ("WRAP-UP", "CONCLUSIONS"),
+                16: ("WRAP-UP", "REFERENCES")}
+
+    def title(self, text, color=TEXT, y=0.64, size=28):
+        dark = color == WHITE
+        tag, eyebrow = self.SECTIONS.get(len(self.slides), ("", ""))
+        if tag:
+            pw = 0.2 + 0.105 * len(tag)
+            self.rect(0.6, 0.27, pw, 0.32, "FFFFFF" if dark else INK, rounded=True)
+            self.text(0.6, 0.27, pw, 0.32, {"text": tag, "size": 10, "bold": True,
+                                           "color": INK if dark else WHITE, "align": "center",
+                                           "spacing": 150}, anchor="middle", margin=0)
+            self.text(0.6 + pw + 0.15, 0.27, 6, 0.32, {"text": eyebrow, "size": 10,
+                      "bold": True, "color": "9CC3CC" if dark else MUTED, "spacing": 200},
+                      anchor="middle", margin=0)
+        self.text(0.6, y, W - 1.2, 0.62, {"text": text, "size": size, "bold": True,
                                           "font": HEAD_FONT, "color": color}, anchor="middle",
                   margin=0, name="Title")
 
@@ -285,13 +312,14 @@ class Deck:
                                         ("R", YELLOW))):
             self.circle(x + k * (d + gap), y, d, col, lab, size=14)
 
-    def footer(self, n, dark=False):
-        col = "9AA5B8" if dark else "8A93A0"
-        self.text(0.6, H - 0.42, 8, 0.3, {"text": "SBE4140 | Team 12 | Infectious disease "
-                                                  "outbreak simulation", "size": 10,
-                                          "color": col}, margin=0)
-        self.text(W - 1.6, H - 0.42, 1.0, 0.3, {"text": str(len(self.slides)), "size": 10, "color": col,
-                                                "align": "right"}, margin=0)
+    def footer(self, n=None, dark=False):
+        col = "9CC3CC" if dark else MUTED
+        self.text(0.6, H - 0.45, 9, 0.3, {"text": "TEAM 12  \u00b7  INFECTIOUS DISEASE OUTBREAK "
+                                                  "SIMULATION", "size": 9, "bold": True,
+                                          "color": col, "spacing": 150}, margin=0)
+        self.text(W - 1.6, H - 0.45, 1.0, 0.3, {"text": str(len(self.slides)), "size": 10,
+                                                "bold": True, "color": col, "align": "right"},
+                  margin=0)
 
     # -- QA ----------------------------------------------------------------------
     def _check_fit(self, x, y, w, h, paras, margin):
@@ -490,7 +518,7 @@ def build(preview: bool = False) -> Path:
     D.new_slide(WHITE)
     D.title("Literature review: from compartments to agents")
     cw = 3.95
-    D.card(0.6, 1.45, cw, 4.25, "Compartmental (SD) models", [
+    D.card(0.6, 1.45, cw, 4.25, "Compartmental models", [
         "Kermack & McKendrick 1927: threshold and final size",
         "Hethcote 2000: SEIR, vaccination thresholds",
         "Lin et al. 2020: causal loops become SD stocks and flows",
