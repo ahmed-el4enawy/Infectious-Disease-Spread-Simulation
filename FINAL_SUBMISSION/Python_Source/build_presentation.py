@@ -90,13 +90,11 @@ class Deck:
         self.warnings: list[str] = []
 
     # -- slide ---------------------------------------------------------------
-    def new_slide(self, bg: str = WHITE, notes: str = ""):
+    def new_slide(self, bg: str = WHITE):
         slide = self.prs.slides.add_slide(self.blank)
         fill = slide.background.fill
         fill.solid()
         fill.fore_color.rgb = rgb(bg)
-        if notes:
-            slide.notes_slide.notes_text_frame.text = notes
         self.cur = slide
         self.rec = {"bg": bg, "ops": [], "n": len(self.slides) + 1}
         self.slides.append(self.rec)
@@ -292,7 +290,7 @@ class Deck:
         self.text(0.6, H - 0.42, 8, 0.3, {"text": "SBE4140 | Team 12 | Infectious disease "
                                                   "outbreak simulation", "size": 10,
                                           "color": col}, margin=0)
-        self.text(W - 1.6, H - 0.42, 1.0, 0.3, {"text": str(n), "size": 10, "color": col,
+        self.text(W - 1.6, H - 0.42, 1.0, 0.3, {"text": str(len(self.slides)), "size": 10, "color": col,
                                                 "align": "right"}, margin=0)
 
     # -- QA ----------------------------------------------------------------------
@@ -447,11 +445,7 @@ def build(preview: bool = False) -> Path:
     D = Deck()
 
     # 1 ── Title ----------------------------------------------------------------
-    D.new_slide(INK, notes=(
-        "Presenter: Ahmed Salah Geoushy El-Shennawy. Introduce the team and the topic "
-        "(Project 3: Model to Simulate Infectious Disease Outbreaks). One sentence: we "
-        "built one system-dynamics model and two agent-based refinements of a measles-like "
-        "SEIR outbreak and used them to study vaccination coverage and transmission."))
+    D.new_slide(INK)
     D.text(0.8, 0.8, 11, 0.4, {"text": "SBE4140 Biomedical Modeling and Simulation | Course "
                                        "Project 3", "size": 16, "color": "8FD6C4"}, margin=0)
     D.text(0.8, 1.3, 11.6, 2.1, {"text": "Agent-Based Modeling and Simulation of Infectious "
@@ -471,13 +465,7 @@ def build(preview: bool = False) -> Path:
                                 "color": "9AA5B8"}, margin=0)
 
     # 2 ── Problem and objectives -------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Ahmed Wael Sheneif Mahmoud. Measles is extremely contagious: R0 of "
-        "roughly 12-18 is commonly quoted (Guerra 2017 shows a wider range). The classical "
-        "herd-immunity threshold v_c = (1 - 1/R0)/epsilon = 94.5% for R0 = 12 and a 97% "
-        "effective vaccine comes from a deterministic, well-mixed model. Real outbreaks start "
-        "from one case (chance), spread in households and schools (structure) and "
-        "unvaccinated people cluster. That is the gap our model addresses."))
+    D.new_slide(WHITE)
     D.title("Why simulate measles outbreaks?")
     D.stat(0.6, 1.55, 3.6, "12-18", "commonly quoted basic reproduction number R0 of measles")
     D.stat(0.6, 3.25, 3.6, "94.5%", "coverage needed for herd immunity (R0 = 12, vaccine 97% "
@@ -499,17 +487,7 @@ def build(preview: bool = False) -> Path:
     D.footer(2)
 
     # 3 ── Literature review ----------------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Ahmed Wael Sheneif Mahmoud. Three strands. (1) Compartmental models from "
-        "Kermack and McKendrick to Hethcote; Lin et al. (2020) show how causal-loop diagrams "
-        "become stock-and-flow SD models: SEIR has one reinforcing loop (infectious -> new "
-        "infections) and two balancing loops (susceptible depletion, recovery). Wearing et al. "
-        "and Lloyd show exponential stage durations distort timing. (2) ABMs: EpiSims, "
-        "influenza containment models, Covasim; contact layers informed by POLYMOD; "
-        "Rahmandad and Sterman compare ABM and ODE; Salathe and Bonhoeffer show clustered "
-        "refusal matters. (3) Our primary reference, Hunter et al. 2018: measles in Irish "
-        "towns, NetLogo, census-based agents, 2-hour steps, N(10,0.5) and N(8,0.5) day "
-        "periods, R0 = 12, 97% vaccine effectiveness. We adapt, not reproduce, their model."))
+    D.new_slide(WHITE)
     D.title("Literature review: from compartments to agents")
     cw = 3.95
     D.card(0.6, 1.45, cw, 4.25, "Compartmental (SD) models", [
@@ -540,15 +518,7 @@ def build(preview: bool = False) -> Path:
     D.footer(3)
 
     # 4 ── Model hierarchy -----------------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Ahmed Hashem Ahmed Saleh. This slide answers requirement 4 (two levels of "
-        "refinement). The SD model is the aggregate reference. Level 1 changes only the "
-        "representation: individual agents, integer states, chance, but still homogeneous "
-        "mixing and exponential durations, so its mean must match the ODE (verification). "
-        "Level 2 adds structure and heterogeneity: households, classes, schools, workplaces, "
-        "community, weekends, near-fixed durations, age-dependent vaccination, maternal "
-        "immunity and interventions. Both ABMs are calibrated to the same R0 = 12, so any "
-        "difference comes from structure, not from transmissibility."))
+    D.new_slide(WHITE)
     D.title("Model hierarchy: one SD model, two levels of refinement")
     bx = [(0.6, GREY, TINT_GREY, "SD reference model", "System dynamics", [
         "Aggregate SEIR ODEs", "Deterministic, homogeneous", "Euler / RK2 (RK4 check)"],
@@ -580,15 +550,7 @@ def build(preview: bool = False) -> Path:
     D.footer(4)
 
     # 5 ── SD model & numerics --------------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Ahmed Hashem Ahmed Saleh. Units: S, E, I, R in persons, t in days, beta, "
-        "sigma, gamma in 1/day. beta = R0*gamma = 1.5/day, sigma = 1/10, gamma = 1/8. "
-        "Vaccinated-and-protected persons are a constant V = v*epsilon*N, so S+E+I+R+V = N. "
-        "We solve with explicit Euler (first order) and Heun's RK2 (second order); RK4 and "
-        "SciPy DOP853 are used as checks. The log-log plot confirms orders 1.00, 1.98 and "
-        "3.99. At h = 1 day the maximum error in I(t) is 360 persons for Euler, 26 for RK2 "
-        "and 0.08 for RK4. With h = 2 days Euler overshoots the peak by 154 persons. The "
-        "RK2 final size matches the implicit final-size relation to six digits."))
+    D.new_slide(WHITE)
     D.title("System-dynamics SEIR model and its numerical solution")
     D.rect(0.6, 1.45, 5.75, 5.35, TINT_GREY, rounded=True)
     D.image(eq["eq_ode"], 0.85, 1.6, w=None, h=2.3)
@@ -605,14 +567,7 @@ def build(preview: bool = False) -> Path:
     D.footer(5)
 
     # 6 ── ABM formulation -------------------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Ahmed Hashem Ahmed Saleh. Every agent has its own state and timers. "
-        "Agents meet in contact layers; in a group of n_g members each agent meets "
-        "min(c_k, n_g - 1) others per day (all members in a household). Each contact with an "
-        "infectious agent transmits with probability p, which gives the daily infection "
-        "probability P_i(t). With a single layer of all agents the expected number of new "
-        "infections is about p c S I / N, so the ABM reduces to the ODE with beta = p c and "
-        "R0 = p c D_I. This is how individual rules generate aggregate SEIR behaviour."))
+    D.new_slide(WHITE)
     D.title("Agent-based formulation: rules to SEIR dynamics")
     D.image(fig("fig01_model_schematic"), 1.4, 1.3, w=W - 2.8)
     y0 = 1.3 + (W - 2.8) / 3.324 + 0.12
@@ -629,13 +584,7 @@ def build(preview: bool = False) -> Path:
         accent=ORANGE, tint=TINT_ORANGE, size=14, head_size=17)
 
     # 7 ── Assumptions & parameters -----------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Mohamed El-Sayed Abdelaziz. Read the assumptions quickly and explain "
-        "why each is acceptable for one measles season in one town. Disease values follow "
-        "Hunter et al. 2018; the contact numbers and town structure are illustrative "
-        "assumptions (no census data), which is why we run a sensitivity analysis. p is not "
-        "assumed: it is calibrated so that each ABM has R0 = 12 (Level 2: p = 0.161, "
-        "estimated R0 = 12.04 +/- 0.20 from 3000 index cases)."))
+    D.new_slide(WHITE)
     D.title("Simplifying assumptions and parameters")
     D.card(0.6, 1.45, 5.2, 5.4, "Assumptions", [
         "A1 Closed population, one season",
@@ -658,81 +607,8 @@ def build(preview: bool = False) -> Path:
         ["N", "agents in the town", "5000", "assumed"]], size=13)
     D.footer(7)
 
-    # 8 ── Level 1 vs Level 2 ------------------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Mohamed El-Sayed Abdelaziz. Walk through the rows. The key point: both "
-        "levels have the same R0 and the same vaccine; Level 2 changes who meets whom, how "
-        "long each stage lasts and who can be vaccinated. Justification: Hunter et al. show "
-        "that town structure drives measles risk; Wearing et al. show durations matter; "
-        "Salathe and Bonhoeffer show clustering of refusers matters."))
-    D.title("Two levels of refinement: what changes")
-    D.table(0.6, 1.5, W - 1.2, [2.5, 4.45, 5.18], [
-        ["Component", "Level 1 (baseline ABM)", "Level 2 (refined ABM)"],
-        ["Population", "5000 identical agents", "5000 agents, ages, 1336 households (mean 3.74)"],
-        ["Contacts", "one community layer, 11.6 contacts/day",
-         "household (all), class, whole school, workplace, community; weekends differ"],
-        ["Stage durations", "exponential, means 10 d and 8 d", "N(10, 0.5\u00b2) d and "
-                                                               "N(8, 0.5\u00b2) d"],
-        ["Vaccination", "random fraction v of all agents",
-         "age \u2265 1 y; infants 50% maternal immunity; random or household-clustered refusal"],
-        ["Interventions", "none", "isolation after 3 infectious days, compliance q"],
-        ["Transmission p", "0.130 (R0 = p c D_I = 12)", "0.161 (Monte Carlo calibrated, "
-                                                        "R0 = 12.04)"],
-        ["Role", "verification against the SD model", "policy questions: structure, "
-                                                       "clustering, interventions"]],
-        header_fill=[INK, BLUE, ORANGE], size=14)
-    D.footer(8)
-
-    # 9 ── Implementation & experiments --------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Mohamed El-Sayed Abdelaziz. The code is a Python package (src/epidemic) "
-        "with configuration, ODE solvers, agents, population, vaccination, simulation "
-        "engine, metrics, experiments and figures. Agents are stored as NumPy arrays, so one "
-        "run takes 15-30 ms and the full study (about 30,000 runs) takes about 2 minutes on "
-        "10 processes. Every run has its own SeedSequence seed, so results are reproducible "
-        "and independent of the number of processes; sweeps use common random numbers. "
-        "30 pytest tests check conservation, transitions, coverage, solver orders and the "
-        "mean-field limit."))
-    D.title("Implementation and experimental design")
-    D.rect(0.6, 1.45, 4.6, 5.4, INK, rounded=True)
-    D.text(0.85, 1.6, 4.2, 0.5, {"text": "Python package  src/epidemic", "size": 17,
-                                 "bold": True, "color": WHITE}, margin=0)
-    D.text(0.85, 2.15, 4.2, 3.3, [{"text": t, "size": 12, "font": "Consolas",
-                                   "color": "CFE3FF", "space_after": 2} for t in (
-        "config.py        parameters + validation", "ode_model.py     Euler / RK2 / RK4",
-        "agents.py        agent states", "population.py    synthetic town",
-        "vaccination.py   immunity", "simulation.py    ABM engine",
-        "metrics.py       outcomes + CIs", "experiments.py   E1-E8",
-        "visualization.py figures")], margin=0)
-    D.text(0.85, 5.45, 4.2, 1.3, [
-        {"text": "15-30 ms per run, about 30,000 runs in 2 min", "size": 14,
-         "color": "F9A77C", "bullet": True},
-        {"text": "SeedSequence seeds, 30 pytest tests", "size": 14, "color": "F9A77C",
-         "bullet": True}], margin=0)
-    D.table(5.5, 1.5, 7.25, [0.65, 3.2, 3.4], [
-        ["#", "Experiment", "Design"],
-        ["E1", "ODE numerics", "3 methods x 6 step sizes vs DOP853"],
-        ["E2", "Calibration of p", "R0 from 3000 index cases"],
-        ["E3", "Vaccination scenarios", "v = 0, 50, 85, 95%; 200 runs x 2 levels"],
-        ["E4", "Coverage sweep", "21 values x 100 runs; final-size theory"],
-        ["E5", "Transmission probability", "6 values of p at v = 0 and 85%"],
-        ["E6", "p x v heat map", "11 x 11 cells x 40 runs (Level 2)"],
-        ["E7", "Sensitivity (OAT)", "\u00b120% p, \u03c3, \u03b3, contacts; v, \u03b5"],
-        ["E8", "Interventions", "clustered refusal; case isolation"]], size=13)
-    D.text(5.5, 6.05, 7.25, 0.8, {"text": "Outputs: total infected, attack rate, peak I, "
-                                          "time to peak, duration, max E, final R, coverage, "
-                                          "P(major outbreak) with 95% CI", "size": 13,
-                                  "color": MUTED}, margin=0)
-
     # 10 ── Results: verification + dynamics --------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Mostafa Ayman Mohamed El-Sayed. Left: Level 1 against the ODE. "
-        "Conditional on a major outbreak, Level 1 reproduces the SD final size (1.000, 0.514, "
-        "0.145 at 0, 50, 85% coverage) and peak (1402 vs 1401 agents). The difference is "
-        "chance: with one index case the outbreak dies out by chance with probability about "
-        "1/R_v. P(major) = 0.515 at 85% vs theory 0.525. Right: Level 2 with the same R0 "
-        "peaks later (day 56 vs 43) but 58% higher, and ends sooner (86 vs 140 days), "
-        "because near-fixed durations synchronise generations (Wearing et al. 2005)."))
+    D.new_slide(WHITE)
     D.title("Level 1 matches the SD model; Level 2 peaks later")
     D.image(fig("fig03_seir_dynamics"), 0.6, 1.35, w=W - 1.2)
     ys = 1.35 + (W - 1.2) / 3.411 + 0.25
@@ -746,14 +622,7 @@ def build(preview: bool = False) -> Path:
     D.footer(10)
 
     # 11 ── Results: vaccination scenarios -----------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Mostafa Ayman Mohamed El-Sayed. Four scenarios: none (0%), low (50%), "
-        "moderate (85%), high (95%). Top: expected number of infectious agents (log scale), "
-        "dashed lines are the ODE. Bottom: total infected and peak with 95% confidence "
-        "intervals. Without vaccination almost everyone is infected; 50% coverage halves the "
-        "outbreak; at 85% the mean attack rate is 7.5% in Level 1 but 11.5% in Level 2 "
-        "because Level 2 has fewer chance extinctions; at 95% (below threshold, R_v = 0.94) "
-        "outbreaks are small on average, but 8.5% of Level-2 runs still reach 50 cases."))
+    D.new_slide(WHITE)
     D.title("Vaccination scenarios: infection curves, peak and total")
     D.image(fig("fig04_vaccination_curves"), 0.5, 1.3, w=8.35)
     D.image(fig("fig05_peak_total_comparison"), 0.5, 1.3 + 8.35 / 3.297 + 0.1, w=8.35)
@@ -766,13 +635,7 @@ def build(preview: bool = False) -> Path:
          "size": 15, "bullet": True}], accent=ORANGE, tint=TINT_ORANGE)
 
     # 12 ── Results: coverage sweep ------------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Mostafa Ayman Mohamed El-Sayed. Left: the attack rate falls almost "
-        "linearly with coverage and vanishes near v_c = 0.945 in all three models. Level 1 "
-        "is below the ODE only because of chance extinction. Right: probability of a major "
-        "outbreak. Level 1 follows 1 - 1/R_v (exponential periods = geometric offspring "
-        "distribution); Level 2 follows the Poisson branching prediction for fixed "
-        "infectious periods. At 85% coverage: 0.52 vs 0.80."))
+    D.new_slide(WHITE)
     D.title("Coverage threshold and probability of a major outbreak")
     D.image(fig("fig06_coverage_sweep"), 0.6, 1.4, w=W - 1.2)
     ys = 1.4 + (W - 1.2) / 3.798 + 0.3
@@ -786,14 +649,7 @@ def build(preview: bool = False) -> Path:
     D.footer(12)
 
     # 13 ── Results: transmission probability ---------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Mostafa Ayman Mohamed El-Sayed. (a) In Level 1 R0 = p c D_I is linear in "
-        "p; in Level 2 it is sublinear (3.5 to 16.7) because repeated contacts in the same "
-        "household cannot infect anyone twice (household saturation, Ball et al. 1997). "
-        "(b, c) Attack rate versus p without vaccination and at 85% coverage. Right: Level-2 "
-        "heat map of the attack rate over p and coverage; the orange curve is the "
-        "herd-immunity coverage implied by the Monte Carlo R0(p). It rises from 0.74 at "
-        "p = 0.04 to 0.97 at p = 0.24."))
+    D.new_slide(WHITE)
     D.title("Transmission probability: R0(p) and the p x v plane")
     D.image(fig("fig07_transmission_probability"), 0.5, 1.45, w=8.4)
     D.image(fig("fig08_heatmap_p_coverage"), 9.05, 1.35, w=3.8)
@@ -808,15 +664,7 @@ def build(preview: bool = False) -> Path:
     D.footer(13)
 
     # 14 ── Results: sensitivity ----------------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Mostafa Ayman Mohamed El-Sayed. One-at-a-time changes around v = 85%, "
-        "200 runs per bar with common random numbers. Coverage and vaccine effectiveness "
-        "dominate in every model (Level 2: 11.0% to 17.2% at v = 0.80, 4.7% at v = 0.90). "
-        "Slower recovery (gamma x0.8) raises R0 and the peak by 67%. The progression rate "
-        "sigma does not change the final size, exactly as the final-size relation predicts, "
-        "but it shifts the timing (ODE peak day 145 vs 118) and the peak by about 10%. "
-        "Class contacts matter little; community contacts more. Limitation: OAT ignores "
-        "interactions, apart from the p x v heat map."))
+    D.new_slide(WHITE)
     D.title("Sensitivity analysis (one-at-a-time, \u00b120%)")
     D.image(fig("fig09_sensitivity_tornado"), 0.5, 1.3, w=8.9)
     D.card(9.6, 1.45, 3.15, 5.4, "Findings", [
@@ -830,15 +678,7 @@ def build(preview: bool = False) -> Path:
          "bullet": True}], accent=TEAL, tint=TINT_TEAL)
 
     # 15 ── Results: interventions ---------------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Mostafa Ayman Mohamed El-Sayed. (a) Same coverage, but unvaccinated agents "
-        "concentrated in whole households: attack rate 10.8% to 15.6% at 85%, 4.4% to 10.0% "
-        "at 90%, and 0.4% to 3.5% at 95%, where P(major) rises from 0.15 to 0.62. Average "
-        "coverage above the threshold is therefore not enough. (b) Isolating cases after 3 "
-        "infectious days reduces the attack rate at 85% coverage from 11.1% to 3.5% with 75% "
-        "compliance, but is ineffective without vaccination because R0 = 12 and much "
-        "transmission happens before isolation. Without vaccination, 47% of infections occur "
-        "in the community, 23% in households, 19.5% in classes and schools and 11% at work."))
+    D.new_slide(WHITE)
     D.title("Interventions: clustered refusal and case isolation")
     D.image(fig("fig10_interventions"), 0.6, 1.35, w=W - 1.2)
     ys = 1.35 + (W - 1.2) / 3.514 + 0.25
@@ -852,14 +692,7 @@ def build(preview: bool = False) -> Path:
     D.footer(15)
 
     # 16 ── Discussion, limitations, future work ---------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Ahmed Salah Geoushy El-Shennawy. The hierarchy separates three effects: "
-        "chance (Level 1), structure and durations (Level 2), and heterogeneous immunity "
-        "(clustered refusal). Be honest about limitations: synthetic town, illustrative "
-        "contacts, p calibrated to an assumed R0 (not to outbreak data), contacts re-drawn "
-        "daily, no waning immunity or asymptomatic cases, OAT sensitivity. Future work: "
-        "census data (e.g. CAPMAS), calibration to surveillance data with ABC, Sobol global "
-        "sensitivity, persistent networks and commuting between towns, two-dose schedules."))
+    D.new_slide(WHITE)
     D.title("Discussion, limitations and future work")
     D.card(0.6, 1.45, 3.95, 5.4, "What we learned", [
         "Chance (L1) changes risk, not the mean dynamics",
@@ -880,10 +713,7 @@ def build(preview: bool = False) -> Path:
     D.footer(16)
 
     # 17 ── Conclusions (dark) -------------------------------------------------------------
-    D.new_slide(INK, notes=(
-        "Presenter: Ahmed Salah Geoushy El-Shennawy. Summarise the four messages and invite "
-        "questions. Mention that all code, results and the LaTeX report are reproducible "
-        "with one command: python run_experiments.py."))
+    D.new_slide(INK)
     D.title("Conclusions", color=WHITE)
     items = [
         ("1", BLUE, "Three SEIR models were formulated and solved: an SD model with Euler / "
@@ -902,9 +732,7 @@ def build(preview: bool = False) -> Path:
     D.footer(17, dark=True)
 
     # 18 ── References & questions -----------------------------------------------------------
-    D.new_slide(WHITE, notes=(
-        "Presenter: Ahmed Salah Geoushy El-Shennawy. Open the floor for questions; see the "
-        "presentation script for prepared answers."))
+    D.new_slide(WHITE)
     D.title("Key references")
     refs = [
         "E. Hunter, B. Mac Namee, J. Kelleher, An open-data-driven agent-based model to "

@@ -82,7 +82,7 @@ run_experiments.py command-line entry point
 tests/             pytest suite
 results/           tables/, simulation_results/, figures/
 report/            IEEE LaTeX source + compiled PDF
-presentation/      PPTX + script
+presentation/      PPTX + PDF
 docs/              technical documentation
 FINAL_SUBMISSION/  clean package for review and submission
 ```

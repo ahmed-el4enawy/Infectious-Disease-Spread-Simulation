@@ -29,7 +29,7 @@ results/tables/                   CSV summary tables
 results/simulation_results/       calibration, per-run data, trajectories
 results/figures/                  figures (PDF + PNG)
 report/                           IEEE paper: main.tex, references.bib, figures/, report.pdf
-presentation/                     presentation.pptx, its builder, the presenter script (.tex/.pdf)
+presentation/                     presentation.pptx, presentation.pdf, and the slide builder
 docs/                             mathematical model, methodology, assumptions, reproducibility
 PROJECT_AUDIT.md                  requirement audit of the course brief
 Team_Contributions.md             proposed responsibility allocation (to be confirmed by the team)
@@ -72,8 +72,7 @@ and the Level-1/ODE agreement.
 
 ```bash
 cd report && tectonic main.tex                                   # IEEE report (6 pages)
-python presentation/build_presentation.py                         # slides (18)
-cd presentation && tectonic presentation_script.tex               # presenter script
+python presentation/build_presentation.py                         # slides (16); PDF: soffice --headless --convert-to pdf presentation.pptx
 ```
 
 ## Main results (default parameters, 5000 agents)

@@ -18,4 +18,4 @@ Copy `configs/default_parameters.json`, edit it, and run `python run_experiments
 
 - Python 3.11, NumPy, SciPy, pandas and Matplotlib.
 - python-pptx for the slides.
-- Tectonic 0.15 (a LaTeX engine) for the report and the presenter script.
+- Tectonic 0.15 (a LaTeX engine) for the report.
