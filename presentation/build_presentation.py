@@ -296,7 +296,7 @@ class Deck:
         self.text(tx, y + 0.18, x + w - tx - 0.15, 0.6,
                   {"text": heading, "size": head_size, "bold": True, "color": TEXT},
                   anchor="middle", margin=0)
-        body_paras = [{"text": b, "size": size, "bullet": True, "space_after": 5}
+        body_paras = [{"text": b, "size": size, "bullet": True, "space_after": 9}
                       if isinstance(b, str) else b for b in body]
         self.text(x + 0.22, y + 0.88, w - 0.4, h - 1.0, body_paras, margin=0.02)
 
@@ -500,18 +500,18 @@ def build(preview: bool = False) -> Path:
                                     "effective)", color=BLUE)
     D.stat(0.6, 4.95, 3.6, "1 case", "is enough to start an outbreak, so chance matters",
            color=TEAL)
-    D.card(4.6, 1.55, 8.15, 1.9, "Problem statement", [
+    D.card(4.6, 1.55, 8.15, 2.05, "Problem statement", [
         "Predict the probability, size, peak and timing of an outbreak in a town started by "
         "one infectious person, and how they depend on transmission probability p, "
         "coverage v, progression rate \u03c3 and recovery rate \u03b3"],
-        accent=ORANGE, tint=TINT_ORANGE, size=15)
-    D.card(4.6, 3.65, 8.15, 3.2, "Objectives", [
+        accent=ORANGE, tint=TINT_ORANGE, size=16)
+    D.card(4.6, 3.8, 8.15, 3.05, "Objectives", [
         "Formulate SEIR in system-dynamics and agent-based frameworks",
         "Build two explicit levels of ABM refinement and verify the simpler one",
         "Solve with Euler / RK2 and Monte Carlo simulation",
         "Run vaccination, transmission and sensitivity experiments",
         "Identify which assumptions change the policy conclusions"],
-        accent=BLUE, tint=TINT_BLUE, size=15)
+        accent=BLUE, tint=TINT_BLUE, size=16)
     D.footer(2)
 
     # 3 ── Literature review ----------------------------------------------------------
@@ -523,19 +523,19 @@ def build(preview: bool = False) -> Path:
         "Hethcote 2000: SEIR, vaccination thresholds",
         "Lin et al. 2020: causal loops become SD stocks and flows",
         "Wearing 2005, Lloyd 2001: exponential durations distort timing"],
-        accent=GREY, tint=TINT_GREY, badge="1", size=14, head_size=16)
+        accent=GREY, tint=TINT_GREY, badge="1", size=15, head_size=16)
     D.card(0.6 + cw + 0.25, 1.45, cw, 4.25, "Agent-based models", [
         "EpiSims (Eubank 2004); influenza (Ferguson, Longini 2005; Germann 2006)",
         "Covasim (Kerr 2021); POLYMOD contacts (Mossong 2008)",
         "ABM vs ODE (Rahmandad & Sterman 2008)",
         "Clustered refusal (Salath\u00e9 & Bonhoeffer 2008)"],
-        accent=BLUE, tint=TINT_BLUE, badge="2", size=14, head_size=16)
+        accent=BLUE, tint=TINT_BLUE, badge="2", size=15, head_size=16)
     D.card(0.6 + 2 * (cw + 0.25), 1.45, cw, 4.25, "Primary: Hunter et al. 2018", [
         "Measles, Schull 2012 outbreak + 32 Irish towns",
         "NetLogo; 2011 census agents; GIS; 2-hour steps",
         "SEIR: latent N(10, 0.5\u00b2) d, infectious N(8, 0.5\u00b2) d",
         "R0 = 12; vaccine immunity 97%"],
-        accent=ORANGE, tint=TINT_ORANGE, badge="3", size=14, head_size=16)
+        accent=ORANGE, tint=TINT_ORANGE, badge="3", size=15, head_size=16)
     D.rect(0.6, 5.9, W - 1.2, 0.95, INK, rounded=True)
     D.text(0.85, 5.95, W - 1.7, 0.85, {"runs": [
         ("Our adaptation: ", {"bold": True, "color": "F9A77C"}),
@@ -568,7 +568,7 @@ def build(preview: bool = False) -> Path:
                                          "color": col, "font": HEAD_FONT}, margin=0)
         D.text(x + 0.2, 2.12, 3.3, 0.4, {"text": sub, "size": 13, "italic": True,
                                          "color": MUTED}, margin=0)
-        D.text(x + 0.2, 2.6, 3.3, 3.1, [{"text": t, "size": 15, "bullet": True,
+        D.text(x + 0.2, 2.6, 3.3, 3.1, [{"text": t, "size": 16, "bullet": True,
                                          "space_after": 6} for t in items], margin=0)
         D.rect(x, 5.95, 3.65, 0.8, col, rounded=True)
         D.text(x + 0.15, 5.95, 3.35, 0.8, {"text": tests, "size": 13, "bold": True,
@@ -621,7 +621,7 @@ def build(preview: bool = False) -> Path:
         "A4 Contacts re-drawn every day",
         "A5 All-or-nothing vaccine",
         "A6 Synthetic town (illustrative distributions)",
-        "A7 One index case, random weekday"], accent=ORANGE, tint=TINT_ORANGE, size=15)
+        "A7 One index case, random weekday"], accent=ORANGE, tint=TINT_ORANGE, size=19)
     D.table(6.1, 1.5, 6.65, [1.25, 2.6, 1.6, 1.2], [
         ["Symbol", "Meaning", "Value", "Source"],
         ["R0", "basic reproduction number", "12", "Hunter 2018"],
@@ -655,12 +655,12 @@ def build(preview: bool = False) -> Path:
     D.image(fig("fig04_vaccination_curves"), 0.5, 1.3, w=8.35)
     D.image(fig("fig05_peak_total_comparison"), 0.5, 1.3 + 8.35 / 3.297 + 0.1, w=8.35)
     D.card(9.1, 1.45, 3.65, 5.4, "Key numbers", [
-        {"text": "0%: 99% infected (Level 2)", "size": 15, "bullet": True, "space_after": 8},
-        {"text": "50%: about half infected", "size": 15, "bullet": True, "space_after": 8},
-        {"text": "85%: mean attack 7.5% (L1) vs 11.5% (L2)", "size": 15, "bullet": True,
+        {"text": "0%: 99% infected (Level 2)", "size": 18, "bullet": True, "space_after": 8},
+        {"text": "50%: about half infected", "size": 18, "bullet": True, "space_after": 8},
+        {"text": "85%: mean attack 7.5% (L1) vs 11.5% (L2)", "size": 18, "bullet": True,
          "space_after": 8},
         {"text": "95%: below threshold, yet 8.5% of Level-2 runs reach \u2265 50 cases",
-         "size": 15, "bullet": True}], accent=ORANGE, tint=TINT_ORANGE)
+         "size": 18, "bullet": True}], accent=ORANGE, tint=TINT_ORANGE)
 
     # 12 ── Results: coverage sweep ------------------------------------------------------
     D.new_slide(WHITE)
@@ -685,7 +685,7 @@ def build(preview: bool = False) -> Path:
         "Level 2: R0 grows sublinearly with p (3.5 to 16.7) because household contacts "
         "saturate",
         "Critical coverage rises from 0.74 (p = 0.04) to 0.97 (p = 0.24)"],
-        accent=BLUE, tint=TINT_BLUE, size=15)
+        accent=BLUE, tint=TINT_BLUE, size=18)
     D.text(9.05, 4.35, 3.8, 1.2, {"text": "Level 2 mean attack rate over p and v (40 runs per "
                                           "cell); curve: v_c = (1 - 1/R0(p))/\u03b5",
                                   "size": 12, "color": MUTED}, margin=0)
@@ -696,13 +696,13 @@ def build(preview: bool = False) -> Path:
     D.title("Sensitivity analysis (one-at-a-time, \u00b120%)")
     D.image(fig("fig09_sensitivity_tornado"), 0.5, 1.3, w=8.9)
     D.card(9.6, 1.45, 3.15, 5.4, "Findings", [
-        {"text": "Coverage and vaccine effectiveness dominate", "size": 15, "bullet": True,
+        {"text": "Coverage and vaccine effectiveness dominate", "size": 18, "bullet": True,
          "space_after": 8},
-        {"text": "\u03b3 \u00d70.8: R0 rises, peak +67%", "size": 15, "bullet": True,
+        {"text": "\u03b3 \u00d70.8: R0 rises, peak +67%", "size": 18, "bullet": True,
          "space_after": 8},
-        {"text": "\u03c3: same final size; timing and peak shift", "size": 15,
+        {"text": "\u03c3: same final size; timing and peak shift", "size": 18,
          "bullet": True, "space_after": 8},
-        {"text": "Community contacts matter more than class contacts", "size": 15,
+        {"text": "Community contacts matter more than class contacts", "size": 18,
          "bullet": True}], accent=TEAL, tint=TINT_TEAL)
 
     # 15 ── Results: interventions ---------------------------------------------------------
@@ -726,18 +726,18 @@ def build(preview: bool = False) -> Path:
         "Chance (L1) changes risk, not the mean dynamics",
         "Durations and structure (L2) change curve shape and outbreak probability",
         "Clustered refusal keeps outbreaks going above v_c"],
-        accent=BLUE, tint=TINT_BLUE, badge="1", size=15)
+        accent=BLUE, tint=TINT_BLUE, badge="1", size=18)
     D.card(4.8, 1.45, 3.95, 5.4, "Limitations", [
         "Synthetic town, illustrative contact numbers",
         "p calibrated to an assumed R0, not to data",
         "Daily re-drawn contacts; no waning or asymptomatic cases",
-        "One-at-a-time sensitivity"], accent=ORANGE, tint=TINT_ORANGE, badge="2", size=15)
+        "One-at-a-time sensitivity"], accent=ORANGE, tint=TINT_ORANGE, badge="2", size=18)
     D.card(9.0, 1.45, 3.75, 5.4, "Future work", [
         "Census-based towns (e.g. CAPMAS)",
         "Calibration to surveillance data (ABC)",
         "Global (Sobol) sensitivity",
         "Networks, commuting, two-dose vaccine"], accent=TEAL, tint=TINT_TEAL, badge="3",
-        size=15)
+        size=18)
     D.footer(16)
 
     # 17 ── Conclusions (dark) -------------------------------------------------------------
@@ -777,7 +777,7 @@ def build(preview: bool = False) -> Path:
         "F. M. Guerra et al., The basic reproduction number of measles, Lancet Infect. Dis. "
         "17(12), 2017.",
         "J. C. Butcher, Numerical Methods for Ordinary Differential Equations, Wiley, 2016."]
-    D.text(0.6, 1.4, 8.4, 5.5, [{"text": r, "size": 13, "bullet": True, "space_after": 6,
+    D.text(0.6, 1.4, 8.4, 5.5, [{"text": r, "size": 14, "bullet": True, "space_after": 6,
                                  "color": TEXT} for r in refs], margin=0)
     D.rect(9.4, 1.45, 3.35, 5.4, INK, rounded=True)
     D.text(9.6, 2.3, 2.95, 1.0, {"text": "Questions?", "size": 34, "bold": True,
