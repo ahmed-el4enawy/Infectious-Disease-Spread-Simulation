@@ -1,7 +1,6 @@
 """Build the Team 12 presentation (presentation.pptx) from the saved figures.
 
     python presentation/build_presentation.py            # writes presentation/presentation.pptx
-    python presentation/build_presentation.py --preview  # also renders PNG previews + fit check
 
 Only python-pptx, matplotlib and Pillow are needed. Every shape is placed through the
 small ``Deck`` helper, which also records it so that a preview can be rendered with the
@@ -483,7 +482,7 @@ def fig(name: str) -> Path:
 
 
 # ---------------------------------------------------------------------------
-def build(preview: bool = False) -> Path:
+def build() -> Path:
     eq = render_equations()
     D = Deck()
 
@@ -797,16 +796,10 @@ def build(preview: bool = False) -> Path:
     print(f"wrote {out} ({len(D.slides)} slides)")
     for w in D.warnings:
         print("[fit]", w)
-    if preview:
-        prev = OUT_DIR / "preview"
-        for p in D.render_previews(prev):
-            print("[preview]", p)
     return out
 
 
 VIOLET_HEX = "6A4CE2"
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", action="store_true")
-    sys.exit(0 if build(ap.parse_args().preview) else 1)
+    sys.exit(0 if build() else 1)
