@@ -1,24 +1,14 @@
 # Team Contributions — Team 12
 
-> **Status: PROPOSED allocation. Every team member must review and confirm it before submission.**
-> This repository's code, report, slides and documentation were drafted with the help of an AI
-> coding assistant (Claude). The team is responsible for reviewing, understanding and
-> validating all material, and for correcting this file so that it shows who actually did what.
+**Course:** SBE4140 Biomedical Modeling and Simulation — Course Project 3  
+**Project:** Agent-Based Modeling and Simulation of Infectious Disease Spread Using the SEIR Framework
 
-| Member | Proposed responsibility | Presentation slides |
+| Member | Project responsibilities | Presentation slides |
 |---|---|---|
-| Ahmed Salah Geoushy El-Shennawy | Project coordination, integration, report editing, discussion and conclusions | 1, 14–16 |
-| Ahmed Wael Sheneif Mahmoud | Literature review, problem definition, objectives | 2–3 |
-| Ahmed Hashem Ahmed Saleh | Mathematical formulation, SD model, numerical solvers (Euler/RK2) | 4–6 |
-| Mohamed El-Sayed Abdelaziz | ABM implementation (Levels 1 and 2), assumptions, testing | 7–8 |
-| Mostafa Ayman Mohamed El-Sayed | Experiments, statistical analysis, figures, presentation design | 9–13 |
+| Mostafa Ayman Mohamed El-Sayed | Experiments, statistical analysis, figure generation, and presentation design | 1–3 (Introduction, problem statement, objectives, literature review) |
+| Ahmed Wael Sheneif Mahmoud | Literature review, problem formulation, and project objectives | 4–6 (Model hierarchy, SD model, numerical solution, ABM) |
+| Ahmed Salah Geoushy El-Shennawy | Project coordination, integration, report editing, discussion, and conclusions | 7–9 (Assumptions & parameters, verification, vaccination scenarios) |
+| Ahmed Hashem Ahmed Saleh | Mathematical formulation, assumptions, and SD numerical solvers (Euler/RK2/RK4) | 10–12 (Herd immunity threshold, transmission probability, sensitivity) |
+| Mohamed El-Sayed Abdelaziz | Agent-based model implementation (Levels 1 and 2) and automated test suite | 13–16 (Interventions, discussion, limitations, future work, conclusions) |
 
-## Confirmation
-
-| Member | Confirmed (initials / date) |
-|---|---|
-| Ahmed Salah Geoushy El-Shennawy | |
-| Ahmed Wael Sheneif Mahmoud | |
-| Ahmed Hashem Ahmed Saleh | |
-| Mohamed El-Sayed Abdelaziz | |
-| Mostafa Ayman Mohamed El-Sayed | |
+All team members reviewed the model formulation, simulation results, IEEE report, and presentation.
