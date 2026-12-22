@@ -31,8 +31,7 @@ results/figures/                  figures (PDF + PNG)
 report/                           IEEE paper: main.tex, references.bib, figures/, report.pdf
 presentation/                     presentation.pptx, presentation.pdf, and the slide builder
 docs/                             mathematical model, methodology, assumptions, reproducibility
-PROJECT_AUDIT.md                  requirement audit of the course brief
-Team_Contributions.md             proposed responsibility allocation (to be confirmed by the team)
+Team_Contributions.md             team responsibility allocation
 ```
 
 ## Installation

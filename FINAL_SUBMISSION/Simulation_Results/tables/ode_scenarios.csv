@@ -1,5 +1,0 @@
-scenario,coverage,R_eff,attack_rate_rk2,attack_rate_final_size_eq,peak_infectious,time_to_peak,max_exposed
-none,0,12,0.999994,0.999994,1400.51,37.9,2374.5
-low,0.5,6.18,0.51392,0.51392,582.465,54.7,872.191
-moderate,0.85,2.106,0.144573,0.144573,66.4197,129.1,85.7088
-high,0.95,0.942,0.00265853,0.00265853,1,0,0.495223

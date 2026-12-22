@@ -12,5 +12,6 @@ venv/
 *.out
 *.synctex.gz
 *.toc
-# Local preview renders
+# Local preview renders and submission archives
 presentation/preview/
+*.zip
