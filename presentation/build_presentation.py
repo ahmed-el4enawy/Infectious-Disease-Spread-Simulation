@@ -787,7 +787,7 @@ def build() -> Path:
            margin=0)
     D.seir_motif(9.85, 3.7, d=0.5, gap=0.16)
     D.text(9.6, 4.6, 2.95, 1.6, {"text": "Full reference list in the IEEE report "
-                                         "(25 sources, DOIs verified)", "size": 13,
+                                         "(22 sources, DOIs verified)", "size": 13,
                                  "color": "D5DBE5", "align": "center"}, margin=0)
     D.footer(18)
 
